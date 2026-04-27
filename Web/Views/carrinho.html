@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Carrinho de Compras</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f8f9fa; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 15px; border-bottom: 1px solid #ddd; text-align: left; }
+        th { background-color: #f1f3f5; }
+        .valor-total { font-size: 1.5em; font-weight: bold; text-align: right; color: #28a745; margin-bottom: 20px; }
+        .acoes { display: flex; justify-content: space-between; }
+        .btn-voltar { background-color: #6c757d; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; }
+        .btn-comprar { background-color: #28a745; color: white; border: none; padding: 12px 30px; font-size: 1.1em; border-radius: 5px; cursor: pointer; font-weight: bold;}
+        .btn-limpar { background-color: transparent; border: none; color: #dc3545; cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🛒 Seu Carrinho</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Preço Un.</th>
+                <th>Qtd.</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in itens %}
+            <tr>
+                <td><strong>{{ item.titulo }}</strong></td>
+                <td>R$ {{ "%.2f"|format(item.preco) }}</td>
+                <td>{{ item.qtd }}</td>
+                <td>R$ {{ "%.2f"|format(item.subtotal) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="valor-total">
+        Total a Pagar: R$ {{ "%.2f"|format(total) }}
+    </div>
+
+    <div class="acoes">
+        <a href="/" class="btn-voltar">← Voltar à Loja</a>
+
+        <form action="/limpar_carrinho" method="POST" style="margin: 0;">
+            <button type="submit" class="btn-limpar">Esvaziar Carrinho</button>
+        </form>
+
+        <form action="/finalizar_compra" method="POST" style="margin: 0;">
+            <button type="submit" class="btn-comprar">💳 Pagar e Finalizar</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
