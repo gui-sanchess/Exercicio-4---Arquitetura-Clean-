@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Vitrine - Livraria Tech</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f8f9fa; margin: 0; }
+        .container { max-width: 1000px; margin: auto; }
+
+        /* Cabeçalho e Carrinho */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; border-radius: 8px;}
+        .btn-carrinho { background-color: #ff9900; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; }
+        .btn-carrinho:hover { background-color: #e68a00; }
+
+        /* Barra de Filtros Completa */
+        .filtros-box { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; }
+        .filtros-box select { flex: 1; min-width: 140px; padding: 9px; border: 1px solid #ced4da; border-radius: 4px; color: #495057; }
+        .btn-filtro { background-color: #343a40; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-filtro:hover { background-color: #23272b; }
+        .btn-limpar { color: #6c757d; text-decoration: none; font-size: 14px; padding: 10px; }
+        .btn-limpar:hover { text-decoration: underline; color: #dc3545; }
+
+        /* Grid de Livros */
+        .grid-livros { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .livro-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; display: flex; flex-direction: column; justify-content: space-between;}
+        .livro-preco { font-size: 1.4em; font-weight: bold; color: #28a745; margin: 15px 0; }
+
+        /* Botões e Alertas */
+        .btn-add { background-color: #007bff; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px;}
+        .btn-add:hover { background-color: #0056b3; }
+        .btn-add:disabled { background-color: #6c757d; cursor: not-allowed; }
+        .msg-alerta { padding: 15px; margin-bottom: 20px; border-radius: 5px; text-align: center; background-color: #d4edda; color: #155724; font-weight: bold; border: 1px solid #c3e6cb;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="navbar">
+        <h2 style="margin: 0;">📚 Livraria Tech</h2>
+        <a href="/carrinho" class="btn-carrinho">🛒 Carrinho ({{ qtd_carrinho }})</a>
+    </div>
+
+    <form method="GET" action="/" class="filtros-box">
+        <select name="titulo">
+            <option value="">Todos os Títulos</option>
+            {% for t in titulos %}
+                <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="autor">
+            <option value="">Todos os Autores</option>
+            {% for a in autores %}
+                <option value="{{ a }}">{{ a }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="categoria">
+            <option value="">Todas as Categorias</option>
+            {% for c in categorias %}
+                <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="ano">
+            <option value="">Todos os Anos</option>
+            {% for a in anos %}
+                <option value="{{ a }}">{{ a }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn-filtro">🔍 Filtrar</button>
+        <a href="/" class="btn-limpar">Limpar Busca</a>
+    </form>
+
+    {% if mensagem %}
+        <div class="msg-alerta">{{ mensagem }}</div>
+    {% endif %}
+
+    <div class="grid-livros">
+        {% for livro in livros %}
+            <div class="livro-card">
+                <div>
+                    <h3 style="margin-top: 0; margin-bottom: 5px;">{{ livro.titulo }}</h3>
+                    <p style="color: gray; font-size: 14px; margin: 0;">{{ livro.autor }} • {{ livro.ano }}</p>
+                    <p style="color: #6c757d; font-size: 13px; margin-top: 5px;">Categoria: {{ livro.catalogo }}</p>
+
+                    <div class="livro-preco">R$ {{ "%.2f"|format(livro.preco) }}</div>
+                </div>
+
+                <div>
+                    {% if livro.estoque > 0 %}
+                        <p style="color: green; font-size: 13px; margin-bottom: 5px; font-weight: bold;">✓ Em estoque ({{ livro.estoque }} restantes)</p>
+                        <form action="/add_carrinho" method="POST" style="margin: 0;">
+                            <input type="hidden" name="titulo" value="{{ livro.titulo }}">
+                            <button type="submit" class="btn-add">Adicionar ao Carrinho</button>
+                        </form>
+                    {% else %}
+                        <p style="color: red; font-size: 13px; margin-bottom: 5px; font-weight: bold;">✗ Fora de estoque</p>
+                        <button class="btn-add" disabled>Esgotado</button>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #6c757d;">
+                <h3>Nenhum livro encontrado com esses filtros.</h3>
+                <p>Tente limpar a busca ou selecionar outras opções.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>
